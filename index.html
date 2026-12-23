@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Placement Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef3fa;
+            color: #333;
+        }
+
+        header {
+            background: #193b83;
+            color: white;
+            text-align: center;
+            padding: 22px;
+        }
+
+        main {
+            width: 90%;
+            max-width: 1100px;
+            margin: 25px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #193b83;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 6px 4px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2463c5;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #193b83;
+        }
+
+        .delete-button {
+            background: #d93636;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .dashboard-container > h2 {
+            grid-column: 1 / -1;
+        }
+
+        .dashboard-box {
+            background: #e6efff;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 5px solid #2463c5;
+        }
+
+        .dashboard-box h3 {
+            color: #193b83;
+        }
+
+        .dashboard-box h2 {
+            font-size: 30px;
+            margin: 10px;
+        }
+
+        .progress-container {
+            background: #dce5f2;
+            width: 100%;
+            height: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #2463c5;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            font-weight: bold;
+            color: #193b83;
+        }
+
+        .record {
+            background: #f5f8ff;
+            padding: 14px;
+            margin: 12px 0;
+            border-radius: 8px;
+            border: 1px solid #dce5f2;
+        }
+
+        .record form {
+            display: inline-block;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            input, select {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Campus Placement Tracker</h1>
+    <p>Track your placement preparation in one place.</p>
+</header>
+
+<main>
+
+    <!-- Welcome Section -->
+    <div class="card">
+        <h2>Welcome, Student!</h2>
+        <p>Track your placement preparation and improve your skills.</p>
+    </div>
+
+    <!-- My Dashboard -->
+    <div class="card dashboard-container">
+
+        <h2>My Dashboard</h2>
+
+        <div class="dashboard-box">
+            <h3>Total DSA Problems</h3>
+            <h2>{{ total_dsa }}</h2>
+            <progress class="tracker-progress" value="{{ dsa_percentage }}" max="100"></progress>
+            <p class="progress-text">{{ dsa_percentage }}% Completed</p>
+        </div>
+
+        <div class="dashboard-box">
+            <h3>Aptitude Topics</h3>
+            <h2>{{ total_aptitude }}</h2>
+            <progress class="tracker-progress" value="{{ aptitude_percentage }}" max="100"></progress>
+            <p class="progress-text">{{ aptitude_percentage }}% Completed</p>
+        </div>
+
+        <div class="dashboard-box">
+            <h3>Job Applications</h3>
+            <h2>{{ total_jobs }}</h2>
+            <progress class="tracker-progress" value="{{ job_percentage }}" max="100"></progress>
+            <p class="progress-text">{{ job_percentage }}% Selected</p>
+        </div>
+
+        <div class="dashboard-box">
+            <h3>Interviews</h3>
+            <h2>{{ total_interviews }}</h2>
+            <progress class="tracker-progress" value="{{ interview_percentage }}" max="100"></progress>
+            <p class="progress-text">{{ interview_percentage }}% Completed</p>
+        </div>
+
+    </div>
+
+    <!-- DSA Tracker -->
+    <div class="card">
+        <h2>DSA Practice Tracker</h2>
+
+        <form action="/add_dsa" method="POST">
+            <input type="text" name="topic" placeholder="Topic" required>
+            <input type="text" name="problem" placeholder="Problem Name" required>
+
+            <select name="difficulty" required>
+                <option value="">Select Difficulty</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+
+            <select name="status" required>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+            <button type="submit">Add DSA Problem</button>
+        </form>
+
+        <h3>Search DSA Problem</h3>
+        <form action="/search_dsa" method="POST">
+            <input type="text" name="search_name" placeholder="Search problem">
+            <button type="submit">Search</button>
+        </form>
+
+        <h3>My DSA Problems</h3>
+
+        {% for item in dsa_problems %}
+        <div class="record">
+            <p><b>Topic:</b> {{ item[1] }}</p>
+            <p><b>Problem:</b> {{ item[2] }}</p>
+            <p><b>Difficulty:</b> {{ item[3] }}</p>
+            <p><b>Status:</b> {{ item[4] }}</p>
+
+            <form action="/update_dsa/{{ item[0] }}" method="POST">
+                <select name="status">
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <button type="submit">Update Status</button>
+            </form>
+
+            <form action="/delete_dsa/{{ item[0] }}" method="POST">
+                <button type="submit" class="delete-button">Delete</button>
+            </form>
+        </div>
+        {% else %}
+        <p>No DSA problems found.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Aptitude Tracker -->
+    <div class="card">
+        <h2>Aptitude Preparation</h2>
+
+        <form action="/add_aptitude" method="POST">
+            <input type="text" name="topic" placeholder="Aptitude Topic" required>
+            <input type="number" name="questions" placeholder="Questions Practiced" required>
+
+            <select name="difficulty" required>
+                <option value="">Select Difficulty</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+
+            <select name="status" required>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+            <button type="submit">Add Aptitude</button>
+        </form>
+
+        <h3>My Aptitude Topics</h3>
+
+        {% for item in aptitude_problems %}
+        <div class="record">
+            <p><b>Topic:</b> {{ item[1] }}</p>
+            <p><b>Questions Practiced:</b> {{ item[2] }}</p>
+            <p><b>Difficulty:</b> {{ item[3] }}</p>
+            <p><b>Status:</b> {{ item[4] }}</p>
+
+            <form action="/update_aptitude/{{ item[0] }}" method="POST">
+                <select name="status">
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <button type="submit">Update Status</button>
+            </form>
+
+            <form action="/delete_aptitude/{{ item[0] }}" method="POST">
+                <button type="submit" class="delete-button">Delete</button>
+            </form>
+        </div>
+        {% else %}
+        <p>No aptitude records found.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Job Application Tracker -->
+    <div class="card">
+        <h2>Job Application Tracker</h2>
+
+        <form action="/add_job" method="POST">
+            <input type="text" name="company" placeholder="Company Name" required>
+            <input type="text" name="role" placeholder="Job Role" required>
+            <input type="date" name="date_applied" required>
+
+            <select name="status" required>
+                <option value="Applied">Applied</option>
+                <option value="Interview">Interview</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+
+            <button type="submit">Add Job</button>
+        </form>
+
+        <h3>My Job Applications</h3>
+
+        {% for item in job_applications %}
+        <div class="record">
+            <p><b>Company:</b> {{ item[1] }}</p>
+            <p><b>Role:</b> {{ item[2] }}</p>
+            <p><b>Date Applied:</b> {{ item[3] }}</p>
+            <p><b>Status:</b> {{ item[4] }}</p>
+
+            <form action="/update_job/{{ item[0] }}" method="POST">
+                <select name="status">
+                    <option value="Applied">Applied</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Selected">Selected</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+                <button type="submit">Update Status</button>
+            </form>
+
+            <form action="/delete_job/{{ item[0] }}" method="POST">
+                <button type="submit" class="delete-button">Delete</button>
+            </form>
+        </div>
+        {% else %}
+        <p>No job applications found.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Interview Tracker -->
+    <div class="card">
+        <h2>Interview Tracker</h2>
+
+        <form action="/add_interview" method="POST">
+            <input type="text" name="company" placeholder="Company Name" required>
+            <input type="text" name="role" placeholder="Interview Role" required>
+            <input type="date" name="interview_date" required>
+
+            <select name="status" required>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Completed">Completed</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+
+            <button type="submit">Add Interview</button>
+        </form>
+
+        <h3>My Interviews</h3>
+
+        {% for item in interview_records %}
+        <div class="record">
+            <p><b>Company:</b> {{ item[1] }}</p>
+            <p><b>Role:</b> {{ item[2] }}</p>
+            <p><b>Interview Date:</b> {{ item[3] }}</p>
+            <p><b>Status:</b> {{ item[4] }}</p>
+
+            <form action="/update_interview/{{ item[0] }}" method="POST">
+                <select name="status">
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Selected">Selected</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+                <button type="submit">Update Status</button>
+            </form>
+
+            <form action="/delete_interview/{{ item[0] }}" method="POST">
+                <button type="submit" class="delete-button">Delete</button>
+            </form>
+        </div>
+        {% else %}
+        <p>No interviews found.</p>
+        {% endfor %}
+    </div>
+
+</main>
+
+</body>
+</html>
